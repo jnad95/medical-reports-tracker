@@ -7,7 +7,7 @@
   <meta name="description" content="Upload medical reports, extract and categorize lab results, track your health trajectory, and get personalized lifestyle guidance for out-of-range markers.">
   <title>Vitalis · Medical Reports Tracker</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314958c'/%3E%3Cpath d='M4 16h5l3-8 5 16 3-8h8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=3">
   <!-- Optional CDN libraries for PDF rendering & OCR. All core parsing works offline. -->
   <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
@@ -60,19 +60,17 @@
     </div>
   </div>
 
-  <input type="file" id="file-input" hidden multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.txt,.csv,.tsv,.md,.json,.docx,.html,.htm,text/plain,text/csv,application/pdf,application/json,image/*">
-  <div id="drop-overlay" class="drop-overlay" hidden><div class="drop-box"><span data-icon="upload"></span><h2>Drop medical reports to analyze</h2><p>PDF · Image (OCR) · DOCX · TXT · CSV · JSON</p></div></div>
   <div id="modal-root"></div>
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
 
-  <script src="js/knowledge.js"></script>
-  <script src="js/parser.js"></script>
-  <script src="js/demo.js"></script>
-  <script src="js/extractors.js"></script>
-  <script src="js/analytics.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/ai.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/knowledge.js?v=3"></script>
+  <script src="js/parser.js?v=3"></script>
+  <script src="js/demo.js?v=3"></script>
+  <script src="js/extractors.js?v=3"></script>
+  <script src="js/analytics.js?v=3"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/ai.js?v=3"></script>
+  <script src="js/ui.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

@@ -16,6 +16,21 @@
   let dragDepth = 0;
   let busy = false;
 
+  // File input is created on demand, only after an explicit upload click.
+  // This guarantees no file dialog or upload prompt can ever appear on page load.
+  function openFilePicker() {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.multiple = true;
+    inp.accept = '.pdf,.png,.jpg,.jpeg,.webp,.bmp,.txt,.csv,.tsv,.md,.json,.docx,.html,.htm,' +
+      'text/plain,text/csv,application/pdf,application/json,image/*';
+    inp.addEventListener('change', function () {
+      handleFiles(Array.from(inp.files || []));
+      inp.value = '';
+    });
+    inp.click();
+  }
+
   const TITLES = {
     overview: ['Health Overview', 'A clear picture of where you are and where you’re heading'],
     reports: ['Reports', 'Upload, categorize, sort and inspect your medical documents'],
@@ -163,7 +178,7 @@
       return true;
     }
     switch (action) {
-      case 'upload': $('#file-input').click(); return true;
+      case 'upload': openFilePicker(); return true;
       case 'paste': openModal(UI.pasteModal()); return true;
       case 'export': openModal(UI.exportModal()); return true;
       case 'print': closeModal(); window.print(); return true;
@@ -268,17 +283,12 @@
       if (el.classList.contains('nav-item')) { navigate(el.getAttribute('data-view')); return; }
       if (handleAction(el, ev)) { ev.preventDefault(); return; }
       // Dropzone click opens file picker (unless a nested button handled it).
-      if (el.id === 'dropzone') $('#file-input').click();
+      if (el.id === 'dropzone') openFilePicker();
     });
 
     document.addEventListener('change', function (ev) {
       const el = ev.target;
-      if (el.id === 'file-input') {
-        handleFiles(Array.from(el.files || []));
-        el.value = '';
-      } else if (el.getAttribute('data-action') === 'toggle-action') {
-        handleAction(el, ev);
-      }
+      if (el.getAttribute('data-action') === 'toggle-action') handleAction(el, ev);
     });
 
     document.addEventListener('input', function (ev) {
@@ -296,29 +306,30 @@
     });
 
     $('#mobile-menu').addEventListener('click', function () { $('#sidebar').classList.toggle('open'); });
-    $('#btn-upload').addEventListener('click', function () { $('#file-input').click(); });
-    $('#sidebar-upload').addEventListener('click', function () { $('#file-input').click(); });
+    $('#btn-upload').addEventListener('click', openFilePicker);
+    $('#sidebar-upload').addEventListener('click', openFilePicker);
     $('#btn-export').addEventListener('click', function () { openModal(UI.exportModal()); });
 
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') closeModal();
     });
 
-    // Global drag & drop
-    const overlay = $('#drop-overlay');
+    // Global drag & drop (no overlay — only a subtle highlight on the in-page dropzone).
     window.addEventListener('dragenter', function (ev) {
       if (!ev.dataTransfer || Array.from(ev.dataTransfer.types || []).indexOf('Files') === -1) return;
-      ev.preventDefault(); dragDepth++; overlay.hidden = false;
+      ev.preventDefault(); dragDepth++;
+      document.body.classList.add('dragging-files');
     });
     window.addEventListener('dragover', function (ev) {
       if (dragDepth > 0) ev.preventDefault();
     });
     window.addEventListener('dragleave', function (ev) {
       ev.preventDefault(); dragDepth = Math.max(0, dragDepth - 1);
-      if (!dragDepth) overlay.hidden = true;
+      if (!dragDepth) document.body.classList.remove('dragging-files');
     });
     window.addEventListener('drop', function (ev) {
-      ev.preventDefault(); dragDepth = 0; overlay.hidden = true;
+      ev.preventDefault(); dragDepth = 0;
+      document.body.classList.remove('dragging-files');
       if (ev.dataTransfer && ev.dataTransfer.files) handleFiles(Array.from(ev.dataTransfer.files));
     });
 

@@ -29,18 +29,17 @@ function makeEl(id, attrs) {
     querySelector() { return null; },
     querySelectorAll() { return []; },
     closest() { return null; },
-    appendChild() {}, remove() {}, click() {}, focus() {}, setSelectionRange() {}
+    appendChild() {}, remove() {}, click() { this.clickCount = (this.clickCount || 0) + 1; }, focus() {}, setSelectionRange() {}
   };
 }
 
 describe('App wiring smoke test', () => {
   test('initializes, ingests a report, navigates all views and runs actions', async () => {
     const ids = ['view', 'sidebar', 'nav-report-count', 'nav-red-count', 'page-title', 'page-subtitle',
-      'modal-root', 'toast-root', 'drop-overlay', 'file-input', 'mobile-menu', 'btn-upload', 'sidebar-upload', 'btn-export'];
+      'modal-root', 'toast-root', 'mobile-menu', 'btn-upload', 'sidebar-upload', 'btn-export'];
     const elements = {};
     ids.forEach((id) => { elements[id] = makeEl(id); });
-    // Matches the `hidden` attribute on #drop-overlay in index.html.
-    elements['drop-overlay'].hidden = true;
+    const createdInputs = [];
     const navItems = ['overview', 'reports', 'biomarkers', 'actions', 'settings'].map((v) => makeEl('', { 'data-view': v }));
     navItems.forEach((n) => n.classList.add('nav-item'));
     const docListeners = {};
@@ -54,7 +53,11 @@ describe('App wiring smoke test', () => {
       querySelector: (sel) => sel[0] === '#' ? (elements[sel.slice(1)] || null) : null,
       querySelectorAll: (sel) => sel === '.nav-item' ? navItems : [],
       addEventListener: addDocListener,
-      createElement: (tag) => makeEl('', { tag: tag }),
+      createElement: (tag) => {
+        const el = makeEl('', { tag: tag });
+        if (String(tag).toLowerCase() === 'input') createdInputs.push(el);
+        return el;
+      },
       addEventListenerToDoc: () => {}
     };
     globalThisAny.window = { addEventListener() {}, scrollTo() {} };
@@ -63,11 +66,11 @@ describe('App wiring smoke test', () => {
     require('../js/app.js');
     const app = globalThisAny.MRT.app;
 
-    // Initial empty state renders with no startup overlay/modal.
+    // Initial empty state renders with no startup overlay/modal/file dialog.
     expect(app.getState().reports.length).toBe(0);
     expect(elements.view.innerHTML).toContain('Start tracking your health trajectory');
-    expect(elements['drop-overlay'].hidden).toBeTrue();
     expect(elements['modal-root'].innerHTML).toBe('');
+    expect(createdInputs.length).toBe(0);
 
     // Ingest a report via pipeline.
     const demo = require('../js/demo.js').samples[0];
@@ -112,6 +115,13 @@ describe('App wiring smoke test', () => {
     expect(elements['modal-root'].innerHTML).toContain('Paste Medical Report Text');
     fire({ 'data-action': 'close-modal' });
     expect(elements['modal-root'].innerHTML).toBe('');
+
+    // Upload button opens the file picker only when clicked.
+    expect(createdInputs.length).toBe(0);
+    fire({ 'data-action': 'upload' });
+    expect(createdInputs.length).toBe(1);
+    expect(createdInputs[0].type).toBe('file');
+    expect(createdInputs[0].clickCount).toBe(1);
 
     expect(() => new Function(fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8'))).not.toThrow();
   });

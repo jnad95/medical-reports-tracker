@@ -287,12 +287,13 @@ describe('UI & Project Integrity', () => {
     expect(UI.pasteModal()).toContain('Paste Medical Report Text');
   });
 
-  test('no startup overlay or modal is shown on page load', () => {
+  test('no startup overlay, modal or file input exists in the page', () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const css = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
-    expect(html).toMatch(/<div id="drop-overlay" class="drop-overlay" hidden>/);
+    expect(html).not.toContain('drop-overlay');
+    expect(html).not.toContain('id="file-input"');
     expect(html).toMatch(/<div id="modal-root"><\/div>/);
-    // Author CSS display rules must never override the HTML hidden attribute.
+    expect(css).not.toContain('.drop-overlay {');
     expect(css).toContain('[hidden] { display: none !important; }');
   });
 
