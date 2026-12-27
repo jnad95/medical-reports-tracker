@@ -1,0 +1,11 @@
+{
+  "name": "vitalis-medical-reports-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "On-device medical report parsing, categorization, health trajectory tracking and lifestyle action planning.",
+  "scripts": {
+    "test": "bun test",
+    "serve": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}
