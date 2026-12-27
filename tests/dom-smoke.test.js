@@ -39,6 +39,8 @@ describe('App wiring smoke test', () => {
       'modal-root', 'toast-root', 'drop-overlay', 'file-input', 'mobile-menu', 'btn-upload', 'sidebar-upload', 'btn-export'];
     const elements = {};
     ids.forEach((id) => { elements[id] = makeEl(id); });
+    // Matches the `hidden` attribute on #drop-overlay in index.html.
+    elements['drop-overlay'].hidden = true;
     const navItems = ['overview', 'reports', 'biomarkers', 'actions', 'settings'].map((v) => makeEl('', { 'data-view': v }));
     navItems.forEach((n) => n.classList.add('nav-item'));
     const docListeners = {};
@@ -61,9 +63,11 @@ describe('App wiring smoke test', () => {
     require('../js/app.js');
     const app = globalThisAny.MRT.app;
 
-    // Initial empty state renders.
+    // Initial empty state renders with no startup overlay/modal.
     expect(app.getState().reports.length).toBe(0);
     expect(elements.view.innerHTML).toContain('Start tracking your health trajectory');
+    expect(elements['drop-overlay'].hidden).toBeTrue();
+    expect(elements['modal-root'].innerHTML).toBe('');
 
     // Ingest a report via pipeline.
     const demo = require('../js/demo.js').samples[0];
